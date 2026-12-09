@@ -141,8 +141,21 @@ def evaluate(conn, body, role):
             'assigned':window['arm'],'clip':window['clip'],'experiment_seen':experiment['revision'],
             'consent_seen':entry['revision']}, role)
     health = playlist_health.evaluate(conn, {'experiment':experiment['code'],'at':at}, role)
-    stale = assignment['withdrawn'] or assignment['experiment'] != experiment['code'] or (
-        assignment['experiment_seen'],assignment['consent_seen']) != (experiment['revision'],entry['revision'])
+    # Moving the same household to another booth only changes its device. The receipt is keyed
+    # by owner and slot, so a device-only revision must not push an enrolled household to baseline.
+    # Only consent, neighborhood or speed-preference changes (which alter eligibility or the
+    # chosen card), together with experiment changes, invalidate the stored assignment.
+    eligibility_moved = (
+        not entry['consented']
+        or entry['neighborhood'] != family['neighborhood']
+        or entry['preferred'] != family['preferred']
+    )
+    stale = (
+        assignment['withdrawn']
+        or assignment['experiment'] != experiment['code']
+        or assignment['experiment_seen'] != experiment['revision']
+        or eligibility_moved
+    )
     limited = stale or health['status'] == 'open_fuse'
     clip = direction_clips.evaluate(conn, {'code':experiment['base'] if limited else assignment['clip'],
             'neighborhood':family['neighborhood'],'style':family['preferred']}, role)

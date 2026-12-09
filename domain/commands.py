@@ -43,5 +43,11 @@ OPERATIONS = {
     'choose-direction-guide': (assignments.evaluate, TEAM),
 }
 
-# Mutable evidence, revocations and revisions must be checked on every request.
-NO_REPLAY = frozenset(OPERATIONS)
+# Read-only evidence commands must see the currently committed policy on every call,
+# so they cannot be served from a stored reply. Mutating commands honor Idempotency-Key
+# so a retried request reuses the original receipt instead of enrolling again.
+NO_REPLAY = frozenset(
+    name for name, (handler, roles) in OPERATIONS.items()
+    if name.startswith(('get-', 'browse-', 'revisions-', 'eligible-', 'resolve-',
+                        'preview-', 'check-'))
+)
