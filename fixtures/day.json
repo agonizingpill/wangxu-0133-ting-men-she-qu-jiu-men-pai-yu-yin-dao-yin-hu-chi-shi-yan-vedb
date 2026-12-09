@@ -1,0 +1,157 @@
+{
+  "catalog": {
+    "households": [
+      {
+        "code": "H-381",
+        "device": "K-2",
+        "household": "HASH-51",
+        "neighborhood": "east",
+        "consented": 1,
+        "valid_end": 600,
+        "preferred": "slow"
+      }
+    ],
+    "direction_clips": [
+      {
+        "code": "VOX-S",
+        "neighborhood": "east",
+        "style": "slow",
+        "asset": "hall-east-slow.ogg",
+        "captions": 1,
+        "verified": 1,
+        "seconds": 37
+      },
+      {
+        "code": "VOX-T",
+        "neighborhood": "east",
+        "style": "slow",
+        "asset": "hall-east-test.ogg",
+        "captions": 1,
+        "verified": 1,
+        "seconds": 25
+      }
+    ],
+    "experiment_layers": [
+      {
+        "code": "ARCH-2",
+        "slot": "entry-audio",
+        "base": "VOX-S",
+        "treatment": "VOX-T",
+        "start": 400,
+        "stop": 600,
+        "priority": 1,
+        "fraction": 10000,
+        "salt": "december-audio-v2"
+      },
+      {
+        "code": "ARCH-3",
+        "slot": "entry-audio",
+        "base": "VOX-S",
+        "treatment": "VOX-T",
+        "start": 400,
+        "stop": 600,
+        "priority": 2,
+        "fraction": 7500,
+        "salt": "conflicting"
+      }
+    ],
+    "playlist_health": [
+      {
+        "code": "CNT-1",
+        "experiment": "ARCH-2",
+        "window_end": 460,
+        "attempts": 3,
+        "errors": 3,
+        "reporter": "south-poll",
+        "device": "K-2"
+      }
+    ],
+    "assignments": [
+      {
+        "code": "PREVIOUS",
+        "slot": "exit-audio",
+        "owner": "H-381",
+        "experiment": "ARCH-2",
+        "assigned": "base",
+        "clip": "VOX-S",
+        "experiment_seen": 1,
+        "consent_seen": 1
+      }
+    ]
+  },
+  "steps": [
+    [
+      "查家庭匿名槽是否可以触达",
+      "eligible-household",
+      "viewer",
+      {
+        "code": "H-381",
+        "at": 500
+      },
+      {
+        "status": "eligible"
+      }
+    ],
+    [
+      "公开打开放音候选",
+      "preview-experiment-layer",
+      "viewer",
+      {
+        "slot": "entry-audio",
+        "at": 500,
+        "anonymous": "HASH-51"
+      },
+      {
+        "experiment": "ARCH-2",
+        "suppressed": [
+          "ARCH-3"
+        ]
+      }
+    ],
+    [
+      "导引分流写回展台",
+      "choose-direction-guide",
+      "operator",
+      {
+        "owner": "H-381",
+        "at": 500,
+        "slot": "entry-audio"
+      },
+      {
+        "arm": "treatment"
+      }
+    ],
+    [
+      "接收展台音频故障计数",
+      "register-playback-counter",
+      "operator",
+      {
+        "code": "CNT-2",
+        "experiment": "ARCH-2",
+        "window_end": 499,
+        "attempts": 30,
+        "errors": 23,
+        "reporter": "south-poll",
+        "device": "K-2"
+      },
+      {
+        "revision": 1
+      }
+    ],
+    [
+      "同一家庭熔断后退基线",
+      "choose-direction-guide",
+      "operator",
+      {
+        "owner": "H-381",
+        "at": 500,
+        "slot": "entry-audio"
+      },
+      {
+        "arm": "base",
+        "fuse": "open_fuse",
+        "asset": "hall-east-slow.ogg"
+      }
+    ]
+  ]
+}
